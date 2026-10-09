@@ -1,0 +1,182 @@
+{
+  "parts": [
+    {
+      "id": "Bracket",
+      "file": "Bracket.FCStd",
+      "type": "part",
+      "aliases": [
+        "bracket",
+        "mounting bracket",
+        "support bracket"
+      ],
+      "features": {
+        "mounting holes": {
+          "parameter": "hole_dia",
+          "unit": "mm",
+          "min": 2,
+          "max": 30
+        },
+        "length": {
+          "parameter": "length",
+          "unit": "mm",
+          "min": 10,
+          "max": 500
+        },
+        "width": {
+          "parameter": "width",
+          "unit": "mm",
+          "min": 10,
+          "max": 500
+        },
+        "thickness": {
+          "parameter": "thickness",
+          "unit": "mm",
+          "min": 1,
+          "max": 50
+        }
+      },
+      "parameters": [
+        "hole_dia",
+        "length",
+        "width",
+        "thickness"
+      ]
+    },
+    {
+      "id": "BasePlate",
+      "file": "BasePlate.FCStd",
+      "type": "part",
+      "aliases": [
+        "base plate",
+        "baseplate",
+        "mounting base"
+      ],
+      "features": {
+        "mounting holes": {
+          "parameter": "hole_dia",
+          "unit": "mm",
+          "min": 2,
+          "max": 30
+        },
+        "hole spacing": {
+          "parameter": "hole_spacing",
+          "unit": "mm",
+          "min": 5,
+          "max": 500
+        }
+      },
+      "parameters": [
+        "hole_dia",
+        "hole_spacing"
+      ]
+    },
+    {
+      "id": "Bolt",
+      "file": "Bolt.FCStd",
+      "type": "part",
+      "aliases": [
+        "bolt",
+        "fastener",
+        "screw",
+        "m6 bolt"
+      ],
+      "features": {
+        "shank diameter": {
+          "parameter": "shank_dia",
+          "unit": "mm",
+          "min": 2,
+          "max": 30
+        }
+      },
+      "parameters": [
+        "shank_dia"
+      ]
+    },
+    {
+      "id": "CoverPlate",
+      "file": "CoverPlate.FCStd",
+      "type": "part",
+      "aliases": [
+        "cover plate",
+        "cover"
+      ],
+      "features": {},
+      "parameters": []
+    },
+    {
+      "id": "BracketSubAssembly",
+      "file": "BracketSubAssembly.FCStd",
+      "type": "assembly",
+      "aliases": [
+        "bracket subassembly",
+        "subassembly"
+      ],
+      "features": {},
+      "parameters": []
+    },
+    {
+      "id": "TopLevelProduct",
+      "file": "TopLevelProduct.FCStd",
+      "type": "assembly",
+      "aliases": [
+        "top level product",
+        "main assembly"
+      ],
+      "features": {},
+      "parameters": []
+    },
+    {
+      "id": "Bracket_Drawing",
+      "file": "Bracket_Drawing.FCStd",
+      "type": "drawing",
+      "aliases": [
+        "bracket drawing"
+      ],
+      "features": {},
+      "parameters": []
+    },
+    {
+      "id": "SubAssembly_Drawing",
+      "file": "SubAssembly_Drawing.FCStd",
+      "type": "drawing",
+      "aliases": [
+        "subassembly drawing"
+      ],
+      "features": {},
+      "parameters": []
+    }
+  ],
+  "rules": [
+    {
+      "id": "R1",
+      "when_changed": {
+        "part": "Bracket",
+        "parameter": "hole_dia"
+      },
+      "flag": {
+        "part": "BasePlate",
+        "parameter": "hole_dia",
+        "message": "Base plate holes may need to grow to match the bracket hole diameter."
+      }
+    },
+    {
+      "id": "R2",
+      "when_changed": {
+        "part": "Bracket",
+        "parameter": "hole_dia"
+      },
+      "check": {
+        "part": "Bolt",
+        "parameter": "shank_dia",
+        "relation": "fits_hole",
+        "message": "Bolt spec should change (e.g. M6 -> M8) to match the new hole size."
+      }
+    }
+  ],
+  "reference_policy": {
+    "auto_rebuild_types": [
+      "assembly",
+      "drawing"
+    ]
+  }
+}

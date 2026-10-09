@@ -1,0 +1,8 @@
+{
+  "change_id": "ECO-0004",
+  "title": "Modify bracket hole size",
+  "description": "Increase bracket mounting holes from 6 mm to 8 mm to accommodate M8 bolts.",
+  "affected_item": "BasePlate",
+  "requested_by": "Quality Engineering",
+  "priority": "Normal"
+}

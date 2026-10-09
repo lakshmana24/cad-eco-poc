@@ -1,0 +1,30 @@
+# Estimated manual engineering effort (in minutes) per ECO step
+# Labelled as "estimate — to be replaced with measured baseline"
+steps:
+  intake:
+    name: "ECO Intake & Logging"
+    manual_minutes: 15.0
+  interpretation:
+    name: "Change Interpretation & Feasibility"
+    manual_minutes: 25.0
+  locator:
+    name: "Locating Target CAD File"
+    manual_minutes: 10.0
+  apply_change:
+    name: "CAD Parameter Edit & Recompute"
+    manual_minutes: 20.0
+  dependency_analysis:
+    name: "Manual Dependency Trace & Impact Search"
+    manual_minutes: 45.0
+  rebuild_downstream:
+    name: "Manual Downstream Assembly/Drawing Updates"
+    manual_minutes_per_file: 20.0
+  generate_report:
+    name: "Manual Impact Report Generation"
+    manual_minutes: 30.0
+  review:
+    name: "Engineering Sign-off / Review"
+    manual_minutes: 15.0
+  closeout:
+    name: "PLM Closeout & Audit Archiving"
+    manual_minutes: 10.0

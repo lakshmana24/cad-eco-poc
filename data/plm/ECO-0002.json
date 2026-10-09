@@ -1,0 +1,8 @@
+{
+  "change_id": "ECO-0002",
+  "title": "Increase bracket thickness for structural reinforcement",
+  "description": "Increase bracket thickness from 5 mm to 6 mm to meet structural load safety factors under heavy vibrations.",
+  "affected_item": "Bracket",
+  "requested_by": "Stress Analysis Team",
+  "priority": "High"
+}

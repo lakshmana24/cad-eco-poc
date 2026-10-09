@@ -1,0 +1,8 @@
+{
+  "change_id": "ECO-0003",
+  "title": "Improve bracket design",
+  "description": "Make the bracket better and improve its appearance and strength overall.",
+  "affected_item": "Bracket",
+  "requested_by": "Product Management",
+  "priority": "Low"
+}

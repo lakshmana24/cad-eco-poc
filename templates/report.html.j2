@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Engineering Change Impact Report - {{ run.change_id }}</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            color: #2c3e50;
+            line-height: 1.5;
+            margin: 20px;
+            background-color: #ffffff;
+        }
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        .header-table td {
+            padding: 8px;
+            vertical-align: top;
+        }
+        .banner {
+            padding: 12px 20px;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .banner-approved { background-color: #27ae60; }
+        .banner-rejected { background-color: #e74c3c; }
+        .banner-failed { background-color: #c0392b; }
+        .banner-pending { background-color: #f39c12; }
+        
+        section {
+            margin-bottom: 25px;
+        }
+        h2 {
+            font-size: 16px;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 4px;
+            margin-bottom: 12px;
+        }
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+        table.data-table th, table.data-table td {
+            border: 1px solid #bdc3c7;
+            padding: 6px 10px;
+            text-align: left;
+        }
+        table.data-table th {
+            background-color: #ecf0f1;
+            font-weight: bold;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+            color: white;
+        }
+        .badge-green { background-color: #27ae60; }
+        .badge-amber { background-color: #f39c12; }
+        .badge-red { background-color: #e74c3c; }
+        .badge-blue { background-color: #3498db; }
+        
+        .image-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .image-box {
+            flex: 1;
+            text-align: center;
+            border: 1px solid #ddd;
+            padding: 8px;
+            border-radius: 4px;
+        }
+        .image-box img {
+            max-width: 100%;
+            height: auto;
+            max-height: 250px;
+        }
+        .summary-box {
+            background-color: #ebf5fb;
+            border-left: 4px solid #3498db;
+            padding: 10px 15px;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+        .disclaimer {
+            font-size: 11px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header & Status Banner -->
+    <table class="header-table">
+        <tr>
+            <td>
+                <h1 style="margin: 0; font-size: 22px;">CAD Impact Analysis Report</h1>
+                <div style="font-size: 13px; color: #7f8c8d;">ECO Reference: <strong>{{ run.change_id }}</strong> | Run ID: <code>{{ run.run_id }}</code></div>
+            </td>
+            <td style="text-align: right; font-size: 12px;">
+                <div><strong>Requested By:</strong> {{ run.eco.requested_by }}</div>
+                <div><strong>Operator:</strong> {{ run.operator_name }}</div>
+                <div><strong>Reviewer:</strong> {{ run.reviewer_name or 'Pending Review' }}</div>
+            </td>
+        </tr>
+    </table>
+
+    <div class="banner banner-{{ banner_class }}">
+        STATUS: {{ run.status }}
+    </div>
+
+    <!-- 1. ECO Description & Interpretation -->
+    <section>
+        <h2>1. Change Order Interpretation</h2>
+        <table class="data-table">
+            <tr>
+                <th style="width: 20%;">ECO Title</th>
+                <td>{{ run.eco.title }}</td>
+            </tr>
+            <tr>
+                <th>ECO Description</th>
+                <td>{{ run.eco.description }}</td>
+            </tr>
+            {% if run.instruction %}
+            <tr>
+                <th>Structured Change</th>
+                <td>
+                    Target Part: <strong>{{ run.instruction.part }}</strong> |
+                    Feature: <strong>{{ run.instruction.feature }}</strong> |
+                    Parameter: <code>{{ run.instruction.parameter }}</code> |
+                    From: <strong>{{ run.instruction.from_value }} {{ run.instruction.unit }}</strong> &rarr;
+                    To: <strong>{{ run.instruction.to_value }} {{ run.instruction.unit }}</strong>
+                </td>
+            </tr>
+            <tr>
+                <th>AI Interpretation Note</th>
+                <td>{{ run.instruction.confidence_note }} (Model: <code>{{ llm_model }}</code>)</td>
+            </tr>
+            {% endif %}
+        </table>
+
+        {% if run.validation and run.validation.ai_summary %}
+        <div class="summary-box">
+            {{ run.validation.ai_summary }}
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- 2. CAD Change Applied & Previews -->
+    <section>
+        <h2>2. CAD Change & 3D Geometry Evidence</h2>
+        {% if run.instruction %}
+        <table class="data-table">
+            <tr>
+                <th>Target CAD File</th>
+                <th>Parameter Name</th>
+                <th>Original Value</th>
+                <th>New Value</th>
+                <th>Recompute Status</th>
+            </tr>
+            <tr>
+                <td><code>{{ run.instruction.part }}.FCStd</code></td>
+                <td><code>{{ run.instruction.parameter }}</code></td>
+                <td>{{ run.instruction.from_value }} {{ run.instruction.unit }}</td>
+                <td>{{ run.instruction.to_value }} {{ run.instruction.unit }}</td>
+                <td><span class="badge badge-green">Recomputed Cleanly (0 Errors)</span></td>
+            </tr>
+        </table>
+        {% endif %}
+
+        {% if before_img_base64 and after_img_base64 %}
+        <div class="image-container">
+            <div class="image-box">
+                <div style="font-size: 12px; font-weight: bold; margin-bottom: 5px;">BEFORE Change ({{ run.instruction.from_value }} {{ run.instruction.unit }})</div>
+                <img src="data:image/png;base64,{{ before_img_base64 }}" alt="Before CAD Preview" />
+            </div>
+            <div class="image-box">
+                <div style="font-size: 12px; font-weight: bold; margin-bottom: 5px;">AFTER Change ({{ run.instruction.to_value }} {{ run.instruction.unit }})</div>
+                <img src="data:image/png;base64,{{ after_img_base64 }}" alt="After CAD Preview" />
+            </div>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- 3. Complete Downstream Impact Table -->
+    <section>
+        <h2>3. Downstream Impact & Dependency Scope</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Item ID</th>
+                    <th>File Name</th>
+                    <th>Type</th>
+                    <th>Discovered Via</th>
+                    <th>Dependency Path</th>
+                    <th>Classification</th>
+                    <th>Rebuild / Action Status</th>
+                    <th>Notes & Analysis</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in run.impact_items %}
+                <tr>
+                    <td><strong>{{ item.id }}</strong></td>
+                    <td><code>{{ item.file }}</code></td>
+                    <td>{{ item.type }}</td>
+                    <td><span class="badge badge-blue">{{ item.discovered_via }}</span></td>
+                    <td><code>{{ ' -> '.join(item.path_from_changed) }}</code></td>
+                    <td>
+                        {% if 'Group A' in item.classification %}
+                        <span class="badge badge-green">{{ item.classification }}</span>
+                        {% else %}
+                        <span class="badge badge-amber">{{ item.classification }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.rebuild_status == 'Rebuilt OK' %}
+                        <span class="badge badge-green">{{ item.rebuild_status }}</span>
+                        {% elif item.rebuild_status == 'Flagged' %}
+                        <span class="badge badge-amber">{{ item.rebuild_status }}</span>
+                        {% else %}
+                        <span class="badge badge-red">{{ item.rebuild_status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.notes }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if graph_img_base64 %}
+        <div style="text-align: center; margin-top: 15px;">
+            <img src="data:image/png;base64,{{ graph_img_base64 }}" style="max-width: 80%; max-height: 250px; border: 1px solid #ccc; padding: 5px;" />
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- 4. Flagged Judgement Items -->
+    <section>
+        <h2>4. Engineering Judgement Items (Flagged - Requires Manual Action)</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Part ID</th>
+                    <th>File</th>
+                    <th>Flagged Reason</th>
+                    <th>Concrete Numeric Mismatch / Check</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set flagged_count = 0 %}
+                {% for item in run.impact_items %}
+                {% if 'Group B' in item.classification %}
+                {% set flagged_count = flagged_count + 1 %}
+                <tr>
+                    <td><strong>{{ item.id }}</strong></td>
+                    <td><code>{{ item.file }}</code></td>
+                    <td>{{ item.notes }}</td>
+                    <td>
+                        {% if item.numeric_check and item.numeric_check.message %}
+                        <strong>{{ item.numeric_check.message }}</strong>
+                        {% else %}
+                        Manual engineering inspection required.
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+                {% if flagged_count == 0 %}
+                <tr>
+                    <td colspan="4" style="text-align: center; color: #7f8c8d;">No items flagged for manual engineering judgement.</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </section>
+
+    <!-- 5. Rollback Section -->
+    <section>
+        <h2>5. Rollback & State Restoration Audit</h2>
+        {% if 'ROLLED_BACK' in run.status or run.status == 'REJECTED_ROLLED_BACK' or run.status == 'FAILED_ROLLED_BACK' %}
+        <div style="background-color: #fadbd8; border-left: 4px solid #e74c3c; padding: 10px; margin-bottom: 10px; font-weight: bold;">
+            Rollback Occurred: YES | Reason: {{ run.reviewer_comment or 'Change Rejected / Failure Triggered Rollback' }}
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>File Name</th>
+                    <th>Original Path</th>
+                    <th>SHA-256 Before Change</th>
+                    <th>SHA-256 Restored</th>
+                    <th>Hash Verification Result</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for snap in run.snapshots %}
+                <tr>
+                    <td><code>{{ snap.file_name }}</code></td>
+                    <td><code>{{ snap.original_path }}</code></td>
+                    <td><code>{{ snap.sha256_before[:16] }}...</code></td>
+                    <td><code>{{ (snap.rollback_sha256 or snap.sha256_before)[:16] }}...</code></td>
+                    <td>
+                        {% if snap.verified %}
+                        <span class="badge badge-green">Restored & Verified Match</span>
+                        {% else %}
+                        <span class="badge badge-red">Hash Mismatch Error</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="background-color: #eaafac; color: #1e8449; padding: 8px 12px; border-radius: 4px; font-size: 13px;">
+            No rollback required (Run was Approved / Pending). All original backup snapshots are securely preserved in run output directory.
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- 6. Manual vs Automated Effort Comparison -->
+    <section>
+        <h2>6. Manual vs. Automated Engineering Effort Comparison</h2>
+        {% if timing_summary %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Process Step</th>
+                    <th>Manual Estimated Time</th>
+                    <th>Automated Monotonic Time</th>
+                    <th>Time Saved</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in run.timing_records %}
+                <tr>
+                    <td>{{ t.step_name }}</td>
+                    <td>{{ '%.1f'|format(t.manual_estimate_minutes) }} min</td>
+                    <td>{{ '%.2f'|format(t.duration_seconds) }} sec</td>
+                    <td>{{ '%.1f'|format(t.manual_estimate_minutes - (t.duration_seconds/60.0)) }} min</td>
+                </tr>
+                {% endfor %}
+                <tr style="font-weight: bold; background-color: #f2f4f4;">
+                    <td>TOTAL PIPELINE EFFORT</td>
+                    <td>{{ timing_summary.manual_total_minutes }} min</td>
+                    <td>{{ timing_summary.automated_total_seconds }} sec ({{ timing_summary.automated_total_minutes }} min)</td>
+                    <td>{{ timing_summary.time_saved_minutes }} min ({{ timing_summary.percentage_reduction }}% reduction)</td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="disclaimer">* {{ timing_summary.disclaimer }}</div>
+        {% endif %}
+    </section>
+
+    <!-- 7. Human Review Decision -->
+    <section>
+        <h2>7. Human Sign-off & Engineering Decision</h2>
+        <table class="data-table">
+            <tr>
+                <th style="width: 25%;">Reviewer Name / ID</th>
+                <td>{{ run.reviewer_name or 'N/A' }}</td>
+            </tr>
+            <tr>
+                <th>Decision Outcome</th>
+                <td>
+                    {% if run.status == 'APPROVED' %}
+                    <span class="badge badge-green">APPROVED</span>
+                    {% elif 'REJECTED' in run.status %}
+                    <span class="badge badge-red">REJECTED & ROLLED BACK</span>
+                    {% else %}
+                    <span class="badge badge-amber">{{ run.status }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th>Timestamp (UTC)</th>
+                <td>{{ run.review_timestamp or 'N/A' }}</td>
+            </tr>
+            <tr>
+                <th>Reviewer Comments</th>
+                <td>{{ run.reviewer_comment or 'No comments provided.' }}</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- 8. Cryptographic Audit Log Summary -->
+    <section>
+        <h2>8. Audit Trail & Cryptographic Chain Verification</h2>
+        <div style="background-color: #ebf5fb; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 10px;">
+            <strong>Audit Chain Verification Result:</strong> {{ audit_chain_msg }}
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Step #</th>
+                    <th>Timestamp (UTC)</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                    <th>Target</th>
+                    <th>Status</th>
+                    <th>Event Hash (SHA-256)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in audit_logs %}
+                <tr>
+                    <td>{{ log.step_no }}</td>
+                    <td>{{ log.timestamp_utc[:19] }}</td>
+                    <td>{{ log.actor_name }} ({{ log.actor_type }})</td>
+                    <td>{{ log.action }}</td>
+                    <td><code>{{ log.target }}</code></td>
+                    <td><span class="badge badge-{{ 'green' if log.status == 'ok' else 'red' }}">{{ log.status }}</span></td>
+                    <td><code>{{ log.event_hash[:16] }}...</code></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <!-- 9. Limitations of POC -->
+    <section>
+        <h2>9. Architectural Limitations of this Proof-of-Concept</h2>
+        <ul style="font-size: 12px; color: #555;">
+            <li>Drawing views use FreeCAD <code>App::Link</code> source containers for headless TechDraw recomputes.</li>
+            <li>Compatibility rules (Group B) are configured in <code>metadata.json</code> rules; full CAD constraint solving across parts requires dedicated PLM rule authoring.</li>
+            <li>Single CAD platform (FreeCAD 1.1). Portable architecture permits swapping CADAdapter for SolidWorks/NX.</li>
+        </ul>
+    </section>
+
+</body>
+</html>

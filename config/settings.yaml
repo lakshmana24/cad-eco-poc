@@ -1,0 +1,18 @@
+paths:
+  cad_dir: "data/cad"
+  plm_dir: "data/plm"
+  metadata_file: "data/metadata.json"
+  output_dir: "output/runs"
+  manual_baseline: "config/manual_baseline.yaml"
+
+freecad:
+  cmd: "C:\\Users\\LakshmanaKannanK\\AppData\\Local\\Programs\\FreeCAD 1.1\\bin\\freecadcmd.exe"
+  timeout_seconds: 60
+
+llm:
+  provider: "groq"
+  default_model: "qwen/qwen3.8-27b"
+  temperature: 0.0
+
+report:
+  pdf_engine: "auto"  # tries playwright first, then weasyprint

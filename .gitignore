@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+.env
+
+# FreeCAD
+*.FCStd1
+*.FCBak
+*.lock
+
+# Output & Runs
+output/
+.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Sample Sub-Repository
+sample/

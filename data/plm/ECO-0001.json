@@ -1,0 +1,8 @@
+{
+  "change_id": "ECO-0001",
+  "title": "Increase bracket mounting holes for M8 bolts",
+  "description": "Mounting holes on the bracket to change from 6 mm to 8 mm diameter so the bracket can take M8 fasteners. Update all related parts and drawings.",
+  "affected_item": "Bracket",
+  "requested_by": "Design Engineering",
+  "priority": "Normal"
+}
